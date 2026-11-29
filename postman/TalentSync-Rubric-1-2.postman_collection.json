@@ -1,0 +1,287 @@
+{
+  "info": {
+    "_postman_id": "45a33e8d-b451-41a0-9ac9-69dcdd2f7ad1",
+    "name": "TalentSync - JWT, Job CRUD, and Load Balancing",
+    "description": "Demonstrates candidate/recruiter JWT login and role authorization, recruiter job CRUD, and Eureka/Spring Cloud LoadBalancer routing. Set credentials in collection variables after importing. The collection contains no real credentials or tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "candidateEmail", "value": "" },
+    { "key": "candidatePassword", "value": "" },
+    { "key": "recruiterEmail", "value": "" },
+    { "key": "recruiterPassword", "value": "" },
+    { "key": "candidateToken", "value": "" },
+    { "key": "recruiterToken", "value": "" },
+    { "key": "createdJobId", "value": "" },
+    { "key": "jobServicePortsSeen", "value": "[]" },
+    { "key": "jobServiceInstancesSeen", "value": "[]" }
+  ],
+  "item": [
+    {
+      "name": "1. JWT authentication",
+      "item": [
+        {
+          "name": "Candidate sign in - capture JWT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{candidateEmail}}\",\n  \"password\": \"{{candidatePassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Successful login returns accessToken, tokenType, role, and expiresIn. The test script stores accessToken in the candidateToken collection variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('candidateToken', data.accessToken);",
+                  "  pm.test('Candidate role is returned', function () { pm.expect(data.role).to.eql('CANDIDATE'); });",
+                  "  pm.test('Bearer token is returned', function () { pm.expect(data.tokenType).to.eql('Bearer'); pm.expect(data.accessToken).to.be.a('string').and.not.empty; });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recruiter sign in - capture JWT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{recruiterEmail}}\",\n  \"password\": \"{{recruiterPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Sign in with an existing recruiter account. The test script stores accessToken in the recruiterToken collection variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('recruiterToken', data.accessToken);",
+                  "  pm.test('Recruiter role is returned', function () { pm.expect(data.role).to.eql('RECRUITER'); });",
+                  "  pm.test('Bearer token is returned', function () { pm.expect(data.tokenType).to.eql('Bearer'); pm.expect(data.accessToken).to.be.a('string').and.not.empty; });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. JWT role authorization",
+      "item": [
+        {
+          "name": "Candidate cannot manage recruiter jobs (expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{candidateToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/jobs/manage",
+            "description": "After Candidate sign in succeeds, this request should return 403 because the token role is CANDIDATE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('Candidate is denied recruiter access', function () { pm.response.to.have.status(403); });"] }
+            }
+          ]
+        },
+        {
+          "name": "Missing token cannot manage jobs (expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jobs/manage",
+            "description": "This protected recruiter endpoint should return 401 without a bearer token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('Missing token is denied', function () { pm.response.to.have.status(401); });"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Recruiter job CRUD and load balancing",
+      "item": [
+        {
+          "name": "List public open jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jobs",
+            "description": "Public search returns only OPEN roles."
+          }
+        },
+        {
+          "name": "Create job (recruiter) - saves createdJobId",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{recruiterToken}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Demo Backend Engineer\",\n  \"department\": \"Engineering\",\n  \"location\": \"Bengaluru\",\n  \"description\": \"Role created to demonstrate recruiter job CRUD in TalentSync.\",\n  \"skills\": \"Java, Spring Boot, MySQL\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/jobs",
+            "description": "Returns 201 Created. The test script stores the generated job id for the following read, update, close, and delete requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Job is created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  const job = pm.response.json();",
+                  "  pm.collectionVariables.set('createdJobId', String(job.id));",
+                  "  pm.test('Generated job id is returned', function () { pm.expect(job.id).to.be.a('number'); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read created job (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jobs/{{createdJobId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('Created job can be read', function () { pm.response.to.have.status(200); });"] }
+            }
+          ]
+        },
+        {
+          "name": "List recruiter-managed jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{recruiterToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/jobs/manage"
+          }
+        },
+        {
+          "name": "Update created job (recruiter)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{recruiterToken}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Demo Backend Engineer - Updated\",\n  \"department\": \"Engineering\",\n  \"location\": \"Hybrid, Bengaluru\",\n  \"description\": \"Updated role used to demonstrate the PUT operation.\",\n  \"skills\": \"Java, Spring Boot, MySQL, REST\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/jobs/{{createdJobId}}"
+          }
+        },
+        {
+          "name": "Close created job (recruiter)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{recruiterToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/jobs/{{createdJobId}}/close",
+            "description": "Optional lifecycle action. Run Delete after Close if you also want to demonstrate DELETE."
+          }
+        },
+        {
+          "name": "Delete created job (soft delete, recruiter)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{recruiterToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/jobs/{{createdJobId}}",
+            "description": "Returns 204 No Content and marks the job DELETED so existing application references remain intact. This removes the demo role from public listings."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('Job is removed from listings', function () { pm.response.to.have.status(204); });"] }
+            }
+          ]
+        },
+        {
+          "name": "Read Job Service instance - run repeatedly for load balancing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{recruiterToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/jobs/instance",
+            "description": "Repeat this single request in the Collection Runner after registering multiple Job Service instances. The response includes both instanceId and port. The script accumulates unique instance IDs and ports in collection variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Job instance responds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const instance = pm.response.json();",
+                  "  const ports = JSON.parse(pm.collectionVariables.get('jobServicePortsSeen') || '[]');",
+                  "  const instances = JSON.parse(pm.collectionVariables.get('jobServiceInstancesSeen') || '[]');",
+                  "  if (!ports.includes(instance.port)) ports.push(instance.port);",
+                  "  if (!instances.includes(instance.instanceId)) instances.push(instance.instanceId);",
+                  "  pm.collectionVariables.set('jobServicePortsSeen', JSON.stringify(ports));",
+                  "  pm.collectionVariables.set('jobServiceInstancesSeen', JSON.stringify(instances));",
+                  "  console.log('Job Service instances observed:', instances, 'ports:', ports);",
+                  "  pm.test('Instance id is returned', function () { pm.expect(instance.instanceId).to.be.a('string').and.not.empty; });",
+                  "  pm.test('Instance port is returned', function () { pm.expect(instance.port).to.be.a('number'); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-TalentSyncRoot123!}"
+      MYSQL_DATABASE: talentsync
+      MYSQL_USER: talentsync
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-TalentSyncDb123!}"
+    ports: ["3306:3306"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  eureka-server:
+    build:
+      context: .
+      args:
+        APP_MODULE: eureka-server
+    ports: ["8761:8761"]
+    ports: ["8761:8761"]
+  auth-service:
+    build:
+      context: .
+      args:
+        APP_MODULE: auth-service
+    environment:
+      EUREKA_URL: "http://eureka-server:8761/eureka/"
+      JWT_SECRET: "${JWT_SECRET:-development-only-secret-change-before-deploy-0001}"
+      RECRUITER_SIGNUP_CODE: "${RECRUITER_SIGNUP_CODE:-}"
+      DEMO_ACCOUNTS_ENABLED: "${DEMO_ACCOUNTS_ENABLED:-false}"
+      DB_URL: "jdbc:mysql://mysql:3306/talentsync?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: talentsync
+      DB_PASSWORD: "${MYSQL_PASSWORD:-TalentSyncDb123!}"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+  job-service:
+    build:
+      context: .
+      args:
+        APP_MODULE: job-service
+    environment:
+      EUREKA_URL: "http://eureka-server:8761/eureka/"
+      JWT_SECRET: "${JWT_SECRET:-development-only-secret-change-before-deploy-0001}"
+      DB_URL: "jdbc:mysql://mysql:3306/talentsync?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: talentsync
+      DB_PASSWORD: "${MYSQL_PASSWORD:-TalentSyncDb123!}"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+  recruitment-service:
+    build:
+      context: .
+      args:
+        APP_MODULE: recruitment-service
+    environment:
+      EUREKA_URL: "http://eureka-server:8761/eureka/"
+      JWT_SECRET: "${JWT_SECRET:-development-only-secret-change-before-deploy-0001}"
+      DB_URL: "jdbc:mysql://mysql:3306/talentsync?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: talentsync
+      DB_PASSWORD: "${MYSQL_PASSWORD:-TalentSyncDb123!}"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+  application-service:
+    build:
+      context: .
+      args:
+        APP_MODULE: application-service
+    environment:
+      EUREKA_URL: "http://eureka-server:8761/eureka/"
+      JWT_SECRET: "${JWT_SECRET:-development-only-secret-change-before-deploy-0001}"
+      DB_URL: "jdbc:mysql://mysql:3306/talentsync?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: talentsync
+      DB_PASSWORD: "${MYSQL_PASSWORD:-TalentSyncDb123!}"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+      job-service:
+        condition: service_started
+      recruitment-service:
+        condition: service_started
+  api-gateway:
+    build:
+      context: .
+      args:
+        APP_MODULE: api-gateway
+    environment:
+      EUREKA_URL: "http://eureka-server:8761/eureka/"
+      JWT_SECRET: "${JWT_SECRET:-development-only-secret-change-before-deploy-0001}"
+    depends_on:
+      auth-service:
+        condition: service_started
+      job-service:
+        condition: service_started
+      recruitment-service:
+        condition: service_started
+      application-service:
+        condition: service_started
+    ports: ["8080:8080"]
+
+volumes:
+  mysql-data:

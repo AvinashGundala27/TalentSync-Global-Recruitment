@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TalentSync | Hiring, in motion</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--ink:#17231f;--muted:#697872;--paper:#f6f8f5;--green:#175f48;--lime:#d2f075;--line:#e3e9e3;--white:#fff;--shadow:0 18px 48px #19382a12}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px 'DM Sans',sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.top{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100vw - 1160px)/2),28px);position:sticky;top:0;z-index:3}.brand{font:800 21px Manrope;letter-spacing:-1px}.brand i{display:inline-grid;place-items:center;background:var(--green);color:var(--lime);width:30px;height:30px;border-radius:9px;margin-right:8px;font-style:normal;font-size:14px}.nav{display:flex;gap:28px;color:var(--muted)}.nav a{color:inherit;text-decoration:none}.right{display:flex;align-items:center;gap:13px}.pill{border:0;background:var(--green);color:white;border-radius:9px;padding:11px 17px;font-weight:700}.outline{background:white;border:1px solid var(--line);color:var(--ink)}.hero{max-width:1160px;margin:40px auto 26px;padding:52px 58px;border-radius:24px;background:var(--green);color:white;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;overflow:hidden;position:relative}.hero:after{content:'✳';position:absolute;color:#ffffff12;font-size:290px;right:40px;top:-98px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;color:var(--lime);font-weight:700}.hero h1{font:800 clamp(36px,5vw,56px)/1.08 Manrope;letter-spacing:-2px;margin:15px 0}.hero p{color:#d4e3db;max-width:520px;line-height:1.7}.hero .pill{background:var(--lime);color:#173c2e;margin-top:8px}.heroStat{align-self:center;justify-self:end;width:260px;background:#ffffff12;border:1px solid #ffffff25;border-radius:18px;padding:25px;position:relative;z-index:1}.heroStat strong{font:800 43px Manrope;display:block}.heroStat span{color:#c5d8ce}.wrap{max-width:1160px;margin:0 auto;padding:0 0 60px}.heading{display:flex;align-items:end;justify-content:space-between;margin:34px 0 18px}.heading h2{font:700 25px Manrope;margin:0 0 5px;letter-spacing:-.7px}.heading p{margin:0;color:var(--muted)}.search{display:flex;gap:9px}.search input{width:270px}.field{background:#fff;border:1px solid var(--line);padding:12px 14px;border-radius:9px;outline-color:#8db8a6}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:21px;box-shadow:0 5px 18px #163d2b06}.jobTop{display:flex;justify-content:space-between;align-items:center}.tag{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--green);font-weight:700;background:#edf5ef;padding:7px 10px;border-radius:20px}.job h3{font:700 18px Manrope;margin:17px 0 7px}.muted{color:var(--muted);font-size:13px}.job p{line-height:1.55;color:#54645d;min-height:42px}.skills{font-size:12px;color:#52665b;background:#f4f7f3;padding:9px;border-radius:8px}.job .pill{width:100%;margin-top:17px}.section{display:none}.section.active{display:block}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;margin-top:18px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-weight:600}.modal{position:fixed;inset:0;background:#12251dcc;display:none;place-items:center;z-index:5;padding:20px}.modal.open{display:grid}.dialog{background:white;border-radius:17px;padding:27px;width:min(440px,100%);box-shadow:var(--shadow)}.dialog h2{font:700 23px Manrope;margin:0 0 8px}.form{display:grid;gap:12px;margin-top:18px}.notice{font-size:13px;color:var(--muted);min-height:18px}.close{float:right;border:0;background:none;font-size:23px}.footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);font-size:12px}@media(max-width:900px){.wrap,.hero{margin-left:22px;margin-right:22px}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:36px}.nav{display:none}}@media(max-width:620px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.heroStat{justify-self:start}.heading{align-items:start;gap:14px;flex-direction:column}.search input{width:100%}.top{padding:0 18px}}
+</style></head><body>
+<header class="top"><div class="brand"><i>t</i>TalentSync</div><nav class="nav"><a href="#jobs">Find a role</a><a id="candidateLink" href="#dashboard" onclick="showApps()">Candidate sign in</a><a id="recruiterLink" href="#recruiter" onclick="showRecruiter()">Recruiter sign in</a></nav><div class="right"><span id="who" class="muted"></span><button class="pill outline" id="loginBtn" onclick="openModal('login')">Sign in</button><button class="pill" id="signupBtn" onclick="openModal('register')">Candidate sign up</button><button class="pill outline" id="recruiterSignupBtn" onclick="openModal('register','RECRUITER')">Recruiter sign up</button><button class="pill outline" id="logoutBtn" style="display:none" onclick="logout()">Sign out</button></div></header>
+<main><section class="hero"><div><div class="eyebrow">People first. Progress forward.</div><h1>Your next chapter starts here.</h1><p>Discover thoughtful teams, apply in a few clicks, and follow every step of your journey from first hello to offer.</p><a href="#jobs"><button class="pill">Explore open roles&nbsp; →</button></a></div><div class="heroStat"><strong id="count">—</strong><span>open opportunities to explore</span><div style="margin-top:22px;border-top:1px solid #ffffff35;padding-top:17px;color:#d4e3db">A clearer path to work that matters.</div></div></section>
+<div class="wrap"><section id="jobs"><div class="heading"><div><h2>Roles worth a closer look</h2><p>Find the place where your work can make a difference.</p></div><div class="search"><input class="field" id="query" placeholder="Title, skill, or team"><button class="pill" onclick="loadJobs()">Search</button></div></div><div id="jobGrid" class="grid"></div></section>
+<section id="dashboard" class="section"><div class="heading"><div><h2>Your applications</h2><p>Keep track of every step in your search.</p></div></div><div class="panel" id="myApps"></div></section>
+<section id="recruiter" class="section"><div class="heading"><div><h2>Recruiter desk</h2><p>Publish roles and guide candidates through the pipeline.</p></div><button class="pill" onclick="openModal('job')">＋ Post a role</button></div><div id="recruiterNotice" class="notice" role="status"></div><div class="panel"><h3>Published roles</h3><div id="managedJobs"></div></div><div class="panel"><h3>Candidate pipeline</h3><div id="allApps"></div></div></section></div></main>
+<footer class="footer">TalentSync · A more human way to hire</footer>
+<div class="modal" id="modal"><div class="dialog"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Welcome back</h2><p class="muted" id="modalHint">Sign in to continue your journey.</p><div id="formArea" class="form"></div><div id="notice" class="notice"></div></div></div><script>let token = localStorage.getItem('ts_token');
+let role = token ? localStorage.getItem('ts_role') : null;
+let email = token ? localStorage.getItem('ts_email') : null;
+let jobs = [];
+let recruiterJobs = [];
+let editingJob = null;
+const $ = id => document.getElementById(id);
+
+function ui() {
+  const signedIn = Boolean(token);
+  $('who').textContent = signedIn ? (email + ' · ' + String(role || 'account').toLowerCase()) : '';
+  $('loginBtn').style.display = signedIn ? 'none' : '';
+  $('signupBtn').style.display = signedIn ? 'none' : '';
+  $('recruiterSignupBtn').style.display = signedIn ? 'none' : '';
+  $('logoutBtn').style.display = signedIn ? '' : 'none';
+
+  $('candidateLink').textContent = signedIn && role === 'CANDIDATE' ? 'My applications' : 'Candidate sign in';
+  $('candidateLink').style.display = signedIn && role === 'RECRUITER' ? 'none' : '';
+  $('recruiterLink').textContent = signedIn && role === 'RECRUITER' ? 'Recruiter desk' : 'Recruiter sign in';
+  $('recruiterLink').style.display = signedIn && role === 'CANDIDATE' ? 'none' : '';
+}
+
+function auth() {
+  return token ? { Authorization: 'Bearer ' + token } : {};
+}
+
+async function api(url, opts = {}) {
+  const response = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...auth(), ...(opts.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(data.message || data.error || ('Request failed (HTTP ' + response.status + ')'));
+  return data;
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character]));
+}
+
+function resumeLink(value) {
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') throw Error('Unsupported resume link');
+    return '<a href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer">View resume ↗</a>';
+  } catch (error) {
+    return '<span class="muted">Resume link unavailable</span>';
+  }
+}
+
+async function loadJobs() {
+  try {
+    jobs = await api('/api/jobs?q=' + encodeURIComponent($('query').value || ''));
+    $('count').textContent = jobs.length.toString().padStart(2, '0');
+    $('jobGrid').innerHTML = jobs.map(job => {
+      const action = role === 'RECRUITER'
+        ? '<p class="muted" style="margin-top:17px">Recruiter view · use Recruiter desk to post roles.</p>'
+        : '<button class="pill" onclick="apply(' + job.id + ')">View role &amp; apply&nbsp; →</button>';
+      return '<article class="card job">' +
+        '<div class="jobTop"><span class="tag">' + esc(job.department) + '</span><span class="muted">' + esc(job.location) + '</span></div>' +
+        '<h3>' + esc(job.title) + '</h3><p>' + esc(job.description) + '</p>' +
+        '<div class="skills">' + esc(job.skills) + '</div>' + action + '</article>';
+    }).join('') || '<div class="panel">No matching open roles yet. Try another search.</div>';
+  } catch (error) {
+    $('jobGrid').innerHTML = '<div class="panel"><strong>Could not load roles.</strong><p class="muted">' +
+      esc(error.message) + '</p><button class="pill" onclick="loadJobs()">Try again</button></div>';
+  }
+}
+
+function openModal(kind, context) {
+  $('modal').classList.add('open');
+  $('notice').textContent = '';
+  editingJob = kind === 'job' ? (context || null) : null;
+
+  if (kind === 'login' || kind === 'register') {
+    const registering = kind === 'register';
+    const selectedRole = context === 'RECRUITER' ? 'RECRUITER' : 'CANDIDATE';
+    $('modalTitle').textContent = registering
+      ? (selectedRole === 'RECRUITER' ? 'Create recruiter account' : 'Create candidate account')
+      : (selectedRole === 'RECRUITER' ? 'Recruiter sign in' : 'Candidate sign in');
+    $('modalHint').textContent = registering
+      ? (selectedRole === 'RECRUITER'
+          ? 'Recruiters can publish jobs and review candidate applications.'
+          : 'Candidates can apply for roles and track application progress.')
+      : (selectedRole === 'RECRUITER'
+          ? 'Sign in to post jobs and manage candidate applications.'
+          : 'Sign in to apply for roles and follow your application status.');
+
+    const roleControlId = registering ? 'registerRole' : 'loginRole';
+    const roleLabel = registering ? 'Create account as' : 'Sign in as';
+    const roleField = '<label class="muted" for="' + roleControlId + '">' + roleLabel + '</label>' +
+      '<select class="field" id="' + roleControlId + '"' + (registering ? ' onchange="toggleRecruiterCode()"' : '') + '>' +
+      '<option value="CANDIDATE"' + (selectedRole === 'CANDIDATE' ? ' selected' : '') + '>Candidate</option>' +
+      '<option value="RECRUITER"' + (selectedRole === 'RECRUITER' ? ' selected' : '') + '>Recruiter</option>' +
+      '</select>';
+    const demoAccounts = registering ? '' :
+      '<p class="muted">Use the account type you registered. New recruiter accounts require an invite code.</p>';
+    $('formArea').innerHTML = roleField +
+      '<input class="field" id="email" type="email" placeholder="Email address" autocomplete="username" required>' +
+      '<input class="field" id="password" type="password" placeholder="Password" autocomplete="' +
+      (registering ? 'new-password' : 'current-password') + '" required>' +
+      (registering ? '<input class="field" id="confirm" type="password" placeholder="Confirm password" autocomplete="new-password" required>' : '') +
+      (registering ? '<input class="field" id="recruiterCode" type="password" placeholder="Recruiter invite code" autocomplete="off" style="display:' + (selectedRole === 'RECRUITER' ? '' : 'none') + '"' + (selectedRole === 'RECRUITER' ? ' required' : '') + '>' : '') +
+      '<button class="pill" onclick="submitAuth(' + "'" + kind + "'" + ')">' +
+      (registering ? 'Create ' + selectedRole.toLowerCase() + ' account' : 'Sign in') + '</button>' + demoAccounts;
+  }
+
+  if (kind === 'apply') {
+    $('modalTitle').textContent = 'Apply for ' + context.title;
+    $('modalHint').textContent = 'Add a link to your resume to send your application.';
+    $('formArea').innerHTML = '<input type="hidden" id="jobId" value="' + context.id + '">' +
+      '<input class="field" id="resume" placeholder="Resume URL (https://…)" required>' +
+      '<button class="pill" onclick="submitApply()">Send application</button>';
+  }
+
+  if (kind === 'job') {
+    $('modalTitle').textContent = editingJob ? 'Edit role' : 'Post a role';
+    $('modalHint').textContent = editingJob ? 'Update the role details candidates see.' : 'Share the opportunity with candidates.';
+    const job = editingJob || {};
+    $('formArea').innerHTML =
+      '<input class="field" id="title" placeholder="Job title" value="' + esc(job.title || '') + '" required>' +
+      '<input class="field" id="department" placeholder="Department" value="' + esc(job.department || '') + '" required>' +
+      '<input class="field" id="location" placeholder="Location" value="' + esc(job.location || '') + '" required>' +
+      '<textarea class="field" id="description" placeholder="Role description" required>' + esc(job.description || '') + '</textarea>' +
+      '<input class="field" id="skills" placeholder="Skills, comma separated" value="' + esc(job.skills || '') + '" required>' +
+      '<button class="pill" onclick="submitJob()">' + (editingJob ? 'Save changes' : 'Publish role') + '</button>';
+  }
+}
+
+function toggleRecruiterCode() {
+  const roleControl = $('registerRole');
+  const codeField = $('recruiterCode');
+  if (!roleControl || !codeField) return;
+  const recruiter = roleControl.value === 'RECRUITER';
+  codeField.style.display = recruiter ? '' : 'none';
+  codeField.required = recruiter;
+}
+
+function closeModal() {
+  $('modal').classList.remove('open');
+}
+
+async function submitAuth(kind) {
+  try {
+    const credentials = { email: $('email').value.trim(), password: $('password').value };
+    if (kind === 'register' && credentials.password.length < 8) {
+      throw Error('Use a password with at least 8 characters.');
+    }
+    if (kind === 'register' && credentials.password !== $('confirm').value) {
+      throw Error('Passwords do not match.');
+    }
+    const requestedRole = kind === 'register' ? $('registerRole').value : $('loginRole').value;
+    if (kind === 'register') {
+      credentials.role = requestedRole;
+      if (requestedRole === 'RECRUITER') {
+        credentials.recruiterCode = $('recruiterCode').value;
+        if (!credentials.recruiterCode.trim()) {
+          throw Error('Enter the recruiter invite code provided by your project administrator.');
+        }
+      }
+    }
+
+    const data = await api('/api/auth/' + (kind === 'register' ? 'register' : 'login'), {
+      method: 'POST', body: JSON.stringify(credentials)
+    });
+    if (data.role !== requestedRole) {
+      throw Error('This is a ' + String(data.role || 'different role').toLowerCase() +
+        ' account. Choose the matching sign-in role.');
+    }
+
+    token = data.accessToken;
+    role = data.role;
+    email = credentials.email.toLowerCase();
+    localStorage.setItem('ts_token', token);
+    localStorage.setItem('ts_role', role);
+    localStorage.setItem('ts_email', email);
+    ui();
+    closeModal();
+    await loadJobs();
+    if (role === 'RECRUITER') await showRecruiter();
+    else await showApps();
+  } catch (error) {
+    $('notice').textContent = error.message;
+  }
+}
+
+async function logout() {
+  localStorage.removeItem('ts_token');
+  localStorage.removeItem('ts_role');
+  localStorage.removeItem('ts_email');
+  token = null;
+  role = null;
+  email = null;
+  ui();
+  await loadJobs();
+  window.location.hash = 'jobs';
+}
+
+async function apply(id) {
+  if (!token) {
+    openModal('login', 'CANDIDATE');
+    return;
+  }
+  if (role !== 'CANDIDATE') {
+    alert('Sign in with a candidate account to apply.');
+    return;
+  }
+  openModal('apply', jobs.find(job => job.id === id));
+}
+
+async function submitApply() {
+  try {
+    const resumeUrl = $('resume').value.trim();
+    let parsedResumeUrl;
+    try {
+      parsedResumeUrl = new URL(resumeUrl);
+    } catch (error) {
+      throw Error('Paste a shareable resume link beginning with https://.');
+    }
+    if (parsedResumeUrl.protocol !== 'https:' && parsedResumeUrl.protocol !== 'http:') {
+      throw Error('Paste a shareable resume link beginning with https://.');
+    }
+    await api('/api/applications', {
+      method: 'POST',
+      body: JSON.stringify({ jobId: Number($('jobId').value), resumeUrl: resumeUrl })
+    });
+    closeModal();
+    await showApps();
+  } catch (error) {
+    $('notice').textContent = error.message;
+  }
+}
+
+function section(id) {
+  document.querySelectorAll('.section').forEach(element => element.classList.remove('active'));
+  $(id).classList.add('active');
+  $(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function showApps() {
+  if (!token || role !== 'CANDIDATE') {
+    openModal('login', 'CANDIDATE');
+    return;
+  }
+  section('dashboard');
+  try {
+    const applications = await api('/api/applications/mine');
+    $('myApps').innerHTML = applications.length
+      ? '<table class="table"><thead><tr><th>Role ID</th><th>Applied</th><th>Status</th><th>Resume</th></tr></thead><tbody>' +
+        applications.map(application => '<tr><td>#' + application.jobId + '</td><td>' +
+          new Date(application.appliedAt).toLocaleDateString() + '</td><td><span class="tag">' +
+          esc(application.status) + '</span></td><td>' + resumeLink(application.resumeUrl) + '</td></tr>').join('') +
+        '</tbody></table>'
+      : '<p class="muted">No applications yet. Explore open roles to get started.</p>';
+  } catch (error) {
+    $('myApps').textContent = error.message;
+  }
+}
+
+async function showRecruiter() {
+  if (!token || role !== 'RECRUITER') {
+    openModal('login', 'RECRUITER');
+    return;
+  }
+  section('recruiter');
+  try {
+    const [applications, roles] = await Promise.all([
+      api('/api/applications'),
+      api('/api/jobs/manage')
+    ]);
+    recruiterJobs = roles;
+    $('managedJobs').innerHTML = roles.length
+      ? '<table class="table"><thead><tr><th>Role</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+        roles.map(job => '<tr><td><strong>' + esc(job.title) + '</strong><br><span class="muted">' + esc(job.department) + '</span></td><td>' +
+          esc(job.location) + '</td><td><span class="tag">' + esc(job.status) + '</span></td><td>' +
+          (job.status === 'DELETED' ? '<span class="muted">Removed</span>' :
+            '<button class="pill outline" onclick="editJob(' + job.id + ')">Edit</button> ' +
+            '<button class="pill" style="background:#a73535" onclick="deleteJob(' + job.id + ')">Delete</button>') +
+          '</td></tr>').join('') + '</tbody></table>'
+      : '<p class="muted">You have not posted any roles yet.</p>';
+    $('allApps').innerHTML = applications.length
+      ? '<table class="table"><thead><tr><th>Candidate</th><th>Resume</th><th>Role ID</th><th>Applied</th><th>Status</th><th>Update status</th></tr></thead><tbody>' +
+        applications.map(application => '<tr><td>' + esc(application.candidateEmail) + '</td><td>' +
+          resumeLink(application.resumeUrl) + '</td><td>#' + application.jobId + '</td><td>' +
+          new Date(application.appliedAt).toLocaleDateString() +
+          '</td><td><span class="tag">' + esc(application.status) + '</span></td><td>' +
+          '<select class="field" onchange="updateStatus(' + application.id + ',this.value)">' +
+          '<option value="' + esc(application.status) + '">' + esc(application.status) + '</option>' +
+          ['SCREENING', 'INTERVIEW', 'OFFER', 'HIRED', 'REJECTED']
+            .filter(status => status !== application.status)
+            .map(status => '<option value="' + status + '">' + status + '</option>').join('') +
+          '</select></td></tr>').join('') + '</tbody></table>'
+      : '<p class="muted">No candidate applications yet.</p>';
+  } catch (error) {
+    $('allApps').textContent = error.message;
+  }
+}
+
+async function updateStatus(id, status) {
+  try {
+    await api('/api/applications/' + id + '/status', {
+      method: 'PATCH', body: JSON.stringify({ status: status })
+    });
+    await showRecruiter();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function editJob(id) {
+  const job = recruiterJobs.find(item => item.id === id);
+  if (job) openModal('job', job);
+}
+
+async function deleteJob(id) {
+  if (!window.confirm('Remove this role from the public listings? Existing applications will be kept.')) return;
+  try {
+    await api('/api/jobs/' + id, { method: 'DELETE' });
+    $('recruiterNotice').textContent = 'Role removed from public listings; existing applications were kept.';
+    await loadJobs();
+    await showRecruiter();
+  } catch (error) {
+    $('recruiterNotice').textContent = error.message;
+  }
+}
+
+async function submitJob() {
+  try {
+    const job = {
+      title: $('title').value.trim(),
+      department: $('department').value.trim(),
+      location: $('location').value.trim(),
+      description: $('description').value.trim(),
+      skills: $('skills').value.trim()
+    };
+    if (Object.values(job).some(value => !value)) throw Error('Complete every field before publishing.');
+    const updating = Boolean(editingJob);
+    await api(updating ? '/api/jobs/' + editingJob.id : '/api/jobs', {
+      method: updating ? 'PUT' : 'POST', body: JSON.stringify(job)
+    });
+    closeModal();
+    $('recruiterNotice').textContent = updating
+      ? 'Role updated.'
+      : 'Role published. Candidates can find it under Find a role.';
+    await loadJobs();
+    await showRecruiter();
+  } catch (error) {
+    $('notice').textContent = error.message;
+  }
+}
+
+ui();
+loadJobs();</script></body></html>
